@@ -1,0 +1,12 @@
+{
+  "name": "prueba-task-manager-review",
+  "version": "1.0.0",
+  "description": "Delivery under review: asynchronous task manager",
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "test": "jasmine"
+  },
+  "devDependencies": {
+    "jasmine": "^6.2.0"
+  }
+}

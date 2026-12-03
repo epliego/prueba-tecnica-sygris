@@ -1,0 +1,8 @@
+vendor
+review/vendor
+.phpunit.cache
+review/.phpunit.cache
+.git
+.gitignore
+Dockerfile
+.dockerignore

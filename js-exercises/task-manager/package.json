@@ -1,0 +1,12 @@
+{
+  "name": "prueba-task-manager",
+  "version": "1.0.0",
+  "description": "Gestor de tareas con ejecucion asincronica controlada",
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "test": "jasmine"
+  },
+  "devDependencies": {
+    "jasmine": "^6.2.0"
+  }
+}
