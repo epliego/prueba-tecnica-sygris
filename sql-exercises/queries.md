@@ -47,13 +47,31 @@ los datos válidos.
 Explica cómo lo resolverías y aporta el SQL necesario. Adicionalmente,
 ¿crees que la tabla tiene algún error de diseño? De ser así, ¿cómo la mejorarías?
 
-** Respuesta
+## Respuesta
 
 Lo primero que haría, sería en la base de datos de producción colocar el campo Shared_id como UNIQUE, ya que antes de tumbar la aplicación para no dejar que ingrese más data a la base de datos, prefiero que la aplicación siga arriba y si falla una inserción y un usuario lo ve, prefiero eso que le falle un momento a unos pocos usuarios que el sistema esté caído y se pierdan ventas, solo con colocar el UNIQUE al Shared_id, estaría parando la raíz del fallo. Por otra parte, considero que en el código de la aplicación, se debería ejecutar una validación de no permitir registros duplicados en ese campo, mientras en paralelo se revisa la tabla y se hacen los siguientes ajustes:
 1. Hacer un backup de la tabla o la base de datos para montarla en una máquina local
 2. El script, tiene un fallo en el campo Actividad, debería decir NULL después de DEFAULT
 3. Colocaría campos de auditoría, como insert_date tipo timestamp DEFAULT CURRENT_TIMESTAMP, insert_by tipo int(11) DEFAULT 1 usuario que hizo la inserción, update_date tipo timestamp DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP, update_by tipo int(11) DEFAULT NULL usuario que hizo la actualización del registro tipo int(11). Esto lo acostumbro a hacer en todas las tablas de base de datos, además de añadir al script una descripción a cada campo y tabla para dejar documentado para que es cada campo y cada tabla, me parece muy importante al momento de hacer ingeniería reversa para sacar un diagrama relacional con su diccionario de datos
-4. 
+4. Ahora los ajustes a la tabla, revisaría el backup para detectar los registros duplicados y dejaría aquellos con el ID más alto, ya que el último registro con el Shared_id considero que es el correcto porque es el último que el usuario regitró, para este caso, existen otros casos que se tendría que evaluar si conviene dejar el último ID. El campo de Horas y Fecha los eliminaría, ya que al tener el campo de auditoría insert_date como timestamp ya pudiera saber la fecha y hora del registro, a menos que en la aplicación exista que el usuario configura una fecha y hora para este registro que creo que no es el caso. El índice de Shared_id se elimina al pasar a UNIQUE. Los campos de auditoría del punto 3. UNIQUE para Codigo_empleado, ya que creo que dos empleados tampoco pueden tener el mismo código sustituyendo el índice para ese campo
+5. Una vez corregido a nivel de código, la validación propuesta y la tabla, esta nueva tabla con la data depurada y la estructura corregida, se suben a un ambiente de QA para una revisión y validación rápida y si todo ok, se envía a producción los ajustes y se monitorean los logs de la aplicación para ver si todo va bien
+
+### SQL ajustado
+```sql
+CREATE TABLE IMPUTACION (
+ ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Unique Identifier',
+ Shared_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'Unique Shared Identifier',
+ Codigo_empleado BIGINT UNSIGNED NOT NULL COMMENT 'Unique employee code',
+ Actividad BIGINT UNSIGNED NOT NULL COMMENT 'Employee activity',
+ insert_date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Insert Date',
+ insert_by int(11) NOT NULL DEFAULT '1' COMMENT 'User that inserted the registry',
+ update_date timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT 'Update Date',
+ update_by int(11) DEFAULT NULL COMMENT 'User that updated the registry',
+ PRIMARY KEY (ID),
+ UNIQUE KEY uq_shared_id (Shared_id),
+ UNIQUE KEY uq_employee_id (Codigo_empleado),
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3_spanish_ci COMMENT='Imputation Table';
+```
 
 
 -----------------------------------------------------
