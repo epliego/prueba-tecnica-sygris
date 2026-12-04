@@ -49,7 +49,11 @@ Explica cómo lo resolverías y aporta el SQL necesario. Adicionalmente,
 
 ** Respuesta
 
-
+Lo primero que haría, sería en la base de datos de producción colocar el campo Shared_id como UNIQUE, ya que antes de tumbar la aplicación para no dejar que ingrese más data a la base de datos, prefiero que la aplicación siga arriba y si falla una inserción y un usuario lo ve, prefiero eso que le falle un momento a unos pocos usuarios que el sistema esté caído y se pierdan ventas, solo con colocar el UNIQUE al Shared_id, estaría parando la raíz del fallo. Por otra parte, considero que en el código de la aplicación, se debería ejecutar una validación de no permitir registros duplicados en ese campo, mientras en paralelo se revisa la tabla y se hacen los siguientes ajustes:
+1. Hacer un backup de la tabla o la base de datos para montarla en una máquina local
+2. El script, tiene un fallo en el campo Actividad, debería decir NULL después de DEFAULT
+3. Colocaría campos de auditoría, como insert_date tipo timestamp DEFAULT CURRENT_TIMESTAMP, insert_by tipo int(11) DEFAULT 1 usuario que hizo la inserción, update_date tipo timestamp DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP, update_by tipo int(11) DEFAULT NULL usuario que hizo la actualización del registro tipo int(11). Esto lo acostumbro a hacer en todas las tablas de base de datos, además de añadir al script una descripción a cada campo y tabla para dejar documentado para que es cada campo y cada tabla, me parece muy importante al momento de hacer ingeniería reversa para sacar un diagrama relacional con su diccionario de datos
+4. 
 
 
 -----------------------------------------------------
